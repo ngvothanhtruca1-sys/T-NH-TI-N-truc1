@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profit Desk</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #eff6ff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #15803d;
+      --danger: #dc2626;
+      --warning: #b45309;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-weight: 700;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.45;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 26px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand h1 {
+      font-size: 26px;
+      font-weight: 900;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .clock-badge {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn:hover { border-color: var(--primary); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-warning {
+      background: #d97706;
+      color: #fff;
+      border-color: #d97706;
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: rgba(220, 38, 38, 0.45);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 14px;
+      border-radius: 10px;
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 235px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 16px;
+    }
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .nav-item:hover { background: var(--surface-soft); color: var(--text); }
+    .nav-item.active { background: var(--surface-soft); color: var(--primary); }
+
+    .sheet-pill {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg);
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .dot.on { background: var(--success); }
+
+    /* Panels */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .panel-header h2 { font-size: 24px; font-weight: 900; }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    /* Dashboard Top Row: Calculator (left) + KPIs (right) */
+    .dash-top-grid {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .dash-top-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Mini Calculator */
+    .mini-calc {
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .mini-calc-title {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+    }
+
+    .calc-display {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 900;
+      text-align: right;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .calc-keys {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .c-btn {
+      padding: 11px 0;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .c-btn:hover { border-color: var(--primary); }
+    .c-btn.op { background: var(--surface-soft); color: var(--primary); }
+    .c-btn.eq { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .c-btn.clr { background: rgba(220, 38, 38, 0.12); color: var(--danger); }
+
+    /* Mode toggle (Day / Month) */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row input {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    /* Dashboard Cards */
+    .kpi-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .kpi-grid-2, .kpi-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi .k-lbl {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .kpi .k-val {
+      font-size: 26px;
+      font-weight: 900;
+      margin-top: 6px;
+    }
+
+    .kpi .k-sub {
+      font-size: 13px;
+      font-weight: 800;
+      margin-top: 6px;
+      color: var(--muted);
+    }
+
+    .kpi.grand {
+      background: var(--surface-soft);
+      border: 2px solid var(--primary);
+    }
+
+    .kpi.grand .k-val {
+      font-size: 32px;
+      color: var(--primary);
+    }
+
+    .txt-pos { color: var(--success); }
+    .txt-neg { color: var(--danger); }
+    .txt-warn { color: var(--warning); }
+
+    /* Person Tabs */
+    .person-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .person-tabs-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .person-tabs, .person-tabs-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .person-pill {
+      padding: 14px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .person-pill.active {
+      border-color: var(--primary);
+      background: var(--surface-soft);
+      color: var(--primary);
+    }
+
+    /* Calculator sections */
+    .form-section {
+      padding: 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 16px;
+    }
+
+    .sec-title {
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+      letter-spacing: 0.4px;
+    }
+
+    .grid-profits {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-profits { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .field input::placeholder {
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    .result-box {
+      padding: 20px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 2px solid var(--primary);
+      margin-bottom: 16px;
+    }
+
+    .result-main {
+      font-size: 38px;
+      font-weight: 900;
+      margin: 4px 0 12px;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .split-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      padding: 14px;
+      border-radius: 12px;
+    }
+
+    .split-card .s-lbl { font-size: 14px; font-weight: 800; color: var(--muted); }
+    .split-card .s-val { font-size: 24px; font-weight: 900; margin-top: 4px; color: var(--primary); }
+    .split-card.emp .s-val { color: var(--warning); }
+
+    .form-actions {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 12px;
+    }
+
+    .form-actions .btn {
+      padding: 14px;
+      font-size: 17px;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      min-height: 22px;
+    }
+    .status-msg.ok { color: var(--success); }
+    .status-msg.err { color: var(--danger); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1.5px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+      font-weight: 800;
+    }
+    th {
+      font-size: 13px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">₫</div>
+      <h1>THANH TRUC</h1>
+    </div>
+    <div class="top-actions">
+      <div class="clock-badge" id="liveClock">--:--:-- • --/--/----</div>
+      <button class="btn" id="themeBtn">Giao diện tối</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="nav-item active" data-tab="dashboard">📊 Tổng quan</button>
+      <button class="nav-item" data-tab="calc">➕ Tính lợi nhuận</button>
+      <button class="nav-item" data-tab="advance">💸 Ứng tiền</button>
+      <button class="nav-item" data-tab="history">🕒 Lịch sử</button>
+      <button class="nav-item" data-tab="settings">⚙️ Cài đặt</button>
+      <div class="sheet-pill">
+        <span class="dot" id="sheetDot"></span>
+        <span id="sheetStatusText">Chưa kết nối Sheet</span>
+      </div>
+    </aside>
+
+    <main>
+      <!-- TỔNG QUAN -->
+      <section id="tab-dashboard" class="panel active">
+        <div class="panel-header">
+          <h2>Dashboard</h2>
+          <div class="filter-row">
+            <div class="mode-switch">
+              <button class="mode-btn active" data-dashmode="day">Theo ngày</button>
+              <button class="mode-btn" data-dashmode="month">Theo tháng</button>
+            </div>
+            <input type="date" id="dashDate" />
+            <input type="month" id="dashMonth" style="display:none;" />
+          </div>
+        </div>
+
+        <!-- Góc trái trên: Máy tính tiền cơ bản | Bên phải: Tổng chung & 40% -->
+        <div class="dash-top-grid">
+          <div class="mini-calc">
+            <div class="mini-calc-title">🧮 Máy tính nhanh</div>
+            <input type="text" class="calc-display" id="mcDisplay" value="0" readonly />
+            <div class="calc-keys">
+              <button class="c-btn clr" onclick="mcClear()">C</button>
+              <button class="c-btn op" onclick="mcBack()">⌫</button>
+              <button class="c-btn op" onclick="mcAdd('/')">÷</button>
+              <button class="c-btn op" onclick="mcAdd('*')">×</button>
+
+              <button class="c-btn" onclick="mcAdd('7')">7</button>
+              <button class="c-btn" onclick="mcAdd('8')">8</button>
+              <button class="c-btn" onclick="mcAdd('9')">9</button>
+              <button class="c-btn op" onclick="mcAdd('-')">−</button>
+
+              <button class="c-btn" onclick="mcAdd('4')">4</button>
+              <button class="c-btn" onclick="mcAdd('5')">5</button>
+              <button class="c-btn" onclick="mcAdd('6')">6</button>
+              <button class="c-btn op" onclick="mcAdd('+')">+</button>
+
+              <button class="c-btn" onclick="mcAdd('1')">1</button>
+              <button class="c-btn" onclick="mcAdd('2')">2</button>
+              <button class="c-btn" onclick="mcAdd('3')">3</button>
+              <button class="c-btn eq" style="grid-row: span 2;" onclick="mcEval()">=</button>
+
+              <button class="c-btn" style="grid-column: span 2;" onclick="mcAdd('0')">0</button>
+              <button class="c-btn" onclick="mcAdd('.')">.</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="kpi-grid-2">
+              <div class="kpi">
+                <div class="k-lbl">TỔNG LỢI NHUẬN 3 NGƯỜI </div>
+                <div class="k-val" id="kpiEmpGross">0 ₫</div>
+              </div>
+              <div class="kpi">
+                <div class="k-lbl">LỢI NHUẬN 40% CỦA TÔI
+              
+                </div>
+                <div class="k-val" style="color:var(--primary)" id="kpiOwner40">0 ₫</div>
+              </div>
+            </div>
+
+            <div class="kpi-grid-2" style="margin-bottom:0;">
+              <div class="kpi">
+                <div class="k-lbl">Lợi nhuận cá nhân</div>
+                <div class="k-val txt-pos" id="kpiPersonal">0 ₫</div>
+              </div>
+              <div class="kpi grand">
+                <div class="k-lbl">CÁ NHÂN + 40%</div>
+                <div class="k-val" id="kpiGrandTotal">0 ₫</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Từng thành viên riêng biệt + Đã ứng + Thực nhận -->
+        <div class="kpi-grid-3">
+          <div class="kpi">
+            <div class="k-lbl" id="lblDashEmp1">Nhân viên 1</div>
+            <div class="k-val" id="kpiEmp1">0 ₫</div>
+            <div class="k-sub" id="subDashEmp1">Đã ứng: 0 ₫ • Còn lại: 0 ₫</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl" id="lblDashEmp2">Nhân viên 2</div>
+            <div class="k-val" id="kpiEmp2">0 ₫</div>
+            <div class="k-sub" id="subDashEmp2">Đã ứng: 0 ₫ • Còn lại: 0 ₫</div>
+          </div>
+          <div class="kpi">
+            <div class="k-lbl" id="lblDashEmp3">Nhân viên 3</div>
+            <div class="k-val" id="kpiEmp3">0 ₫</div>
+            <div class="k-sub" id="subDashEmp3">Đã ứng: 0 ₫ • Còn lại: 0 ₫</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TÍNH LỢI NHUẬN -->
+      <section id="tab-calc" class="panel">
+        <div class="panel-header">
+          <h2>Tính lợi nhuận</h2>
+        </div>
+
+        <div class="card">
+          <div class="person-tabs" id="personTabs"></div>
+
+          <div class="form-section">
+            <div class="sec-title">Tiền lãi (5 ô)</div>
+            <div class="grid-profits">
+              <div class="field"><label>Tiền lãi 1</label><input type="number" class="profit-in" id="p1" placeholder="Nhập số tiền..." /></div>
+              <div class="field"><label>Tiền lãi 2</label><input type="number" class="profit-in" id="p2" placeholder="Nhập số tiền..." /></div>
+              <div class="field"><label>Tiền lãi 3</label><input type="number" class="profit-in" id="p3" placeholder="Nhập số tiền..." /></div>
+              <div class="field"><label>Tiền lãi 4</label><input type="number" class="profit-in" id="p4" placeholder="Nhập số tiền..." /></div>
+              <div class="field"><label>Tiền lãi 5</label><input type="number" class="profit-in" id="p5" placeholder="Nhập số tiền..." /></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="sec-title">Tiền vốn</div>
+            <div class="field">
+              <input type="number" id="capital" placeholder="Nhập tiền vốn..." />
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="sec-title">Thời gian &amp; Ghi chú</div>
+            <div class="grid-profits">
+              <div class="field">
+                <label>Ngày &amp; giờ</label>
+                <input type="datetime-local" id="txDateTime" />
+              </div>
+              <div class="field">
+                <label>Ghi chú</label>
+                <input type="text" id="txNote" placeholder="Ghi chú..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div class="sec-title" style="margin-bottom:0;">Lợi nhuận</div>
+            <div class="result-main txt-pos" id="resProfit">0 ₫</div>
+            <div class="split-grid">
+              <div class="split-card">
+                <div class="s-lbl" id="ownerShareLbl">Bạn nhận (40%)</div>
+                <div class="s-val" id="ownerShareVal">0 ₫</div>
+              </div>
+              <div class="split-card emp" id="empShareCard">
+                <div class="s-lbl" id="empShareLbl">Nhân viên nhận (60%)</div>
+                <div class="s-val" id="empShareVal">0 ₫</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" id="saveBtn">Lưu giao dịch</button>
+            <button class="btn" id="clearBtn">Xóa ô nhập</button>
+          </div>
+          <div class="status-msg" id="saveStatus"></div>
+        </div>
+      </section>
+
+      <!-- ỨNG TIỀN -->
+      <section id="tab-advance" class="panel">
+        <div class="panel-header">
+          <h2>Ứng tiền thành viên</h2>
+        </div>
+
+        <div class="card">
+          <div class="person-tabs-3" id="advPersonTabs"></div>
+
+          <div class="form-section">
+            <div class="grid-profits">
+              <div class="field">
+                <label>Số tiền ứng (VNĐ)</label>
+                <input type="number" id="advAmount" placeholder="Nhập số tiền ứng..." />
+              </div>
+              <div class="field">
+                <label>Ngày &amp; giờ ứng</label>
+                <input type="datetime-local" id="advDateTime" />
+              </div>
+            </div>
+            <div class="field" style="margin-top:14px;">
+              <label>Ghi chú</label>
+              <input type="text" id="advNote" placeholder="Lý do ứng tiền..." />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-warning" id="saveAdvBtn">Lưu ứng tiền</button>
+            <button class="btn" id="clearAdvBtn">Xóa ô nhập</button>
+          </div>
+          <div class="status-msg" id="advStatus"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">Danh sách đã ứng</div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ngày giờ</th>
+                  <th>Thành viên</th>
+                  <th>Số tiền ứng</th>
+                  <th>Ghi chú</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="advBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LỊCH SỬ -->
+      <section id="tab-history" class="panel">
+        <div class="panel-header">
+          <h2>Lịch sử</h2>
+          <div class="filter-row">
+            <div class="mode-switch">
+              <button class="mode-btn active" data-histmode="day">Theo ngày</button>
+              <button class="mode-btn" data-histmode="month">Theo tháng</button>
+            </div>
+            <input type="date" id="histDate" />
+            <input type="month" id="histMonth" style="display:none;" />
+            <button class="btn btn-sm" id="histAllBtn">Tất cả</button>
+            <button class="btn btn-danger-solid btn-sm" id="deleteAllHistBtn">Xóa hết</button>
+          </div>
+        </div>
+
+        <div class="person-tabs" id="histPersonTabs"></div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ngày giờ</th>
+                  <th>Tổng lãi</th>
+                  <th>Vốn</th>
+                  <th>Lợi nhuận</th>
+                  <th>Bạn nhận</th>
+                  <th>NV nhận</th>
+                  <th>Ghi chú</th>
+                  <th>Sheet</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CÀI ĐẶT -->
+      <section id="tab-settings" class="panel">
+        <div class="panel-header">
+          <h2>Cài đặt</h2>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">Tên 3 nhân viên</div>
+          <div class="grid-profits">
+            <div class="field"><label>Nhân viên 1</label><input type="text" id="nameEmp1" /></div>
+            <div class="field"><label>Nhân viên 2</label><input type="text" id="nameEmp2" /></div>
+            <div class="field"><label>Nhân viên 3</label><input type="text" id="nameEmp3" /></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title">Link Google Apps Script</div>
+          <div class="field">
+            <input type="url" id="sheetUrl" placeholder="https://script.google.com/macros/s/..../exec" />
+          </div>
+          <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="saveSettingsBtn">Lưu cài đặt</button>
+            <button class="btn" id="testSheetBtn">Gửi thử</button>
+          </div>
+          <div class="status-msg" id="settingsStatus"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "profit_desk_v3_data";
+  const ADV_KEY = "profit_desk_v3_advances";
+  const CONFIG_KEY = "profit_desk_v3_config";
+  const DELETE_PASS = "112233";
+
+  const defaultConfig = {
+    empNames: { emp1: "Nhân viên 1", emp2: "Nhân viên 2", emp3: "Nhân viên 3", personal: "Cá nhân" },
+    sheetUrl: "",
+    dark: false
+  };
+
+  let config = { ...defaultConfig, ...JSON.parse(localStorage.getItem(CONFIG_KEY) || "{}") };
+  let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+  let advances = JSON.parse(localStorage.getItem(ADV_KEY) || "[]");
+
+  let selectedPerson = "emp1";
+  let advPerson = "emp1";
+  let histPerson = "emp1";
+  let dashMode = "day";
+  let histMode = "day";
+
+  const fmt = (n) => new Intl.NumberFormat("vi-VN").format(Math.round(n || 0)) + " ₫";
+
+  // Mini Calculator
+  let mcExpr = "";
+  const mcDisplay = document.getElementById("mcDisplay");
+  window.mcAdd = (ch) => {
+    mcExpr += ch;
+    mcDisplay.value = mcExpr;
+  };
+  window.mcClear = () => {
+    mcExpr = "";
+    mcDisplay.value = "0";
+  };
+  window.mcBack = () => {
+    mcExpr = mcExpr.slice(0, -1);
+    mcDisplay.value = mcExpr || "0";
+  };
+  window.mcEval = () => {
+    try {
+      const safe = mcExpr.replace(/[^0-9+\-*/.()]/g, "");
+      if (!safe) return;
+      const res = Function('"use strict";return (' + safe + ')')();
+      mcExpr = Number.isFinite(res) ? String(res) : "";
+      mcDisplay.value = Number.isFinite(res) ? res.toLocaleString("vi-VN") : "Lỗi";
+    } catch {
+      mcDisplay.value = "Lỗi";
+      mcExpr = "";
+    }
+  };
+
+  function checkDeletePass() {
+    const p = prompt("Nhập mật khẩu để xóa:");
+    if (p === null) return false;
+    if (p !== DELETE_PASS) {
+      alert("Sai mật khẩu!");
+      return false;
+    }
+    return true;
+  }
+
+  function todayKey() {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 10);
+  }
+
+  function nowLocalInput() {
+    const d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 16);
+  }
+
+  function updateClock() {
+    const d = new Date();
+    document.getElementById("liveClock").textContent =
+      d.toLocaleTimeString("vi-VN") + " • " + d.toLocaleDateString("vi-VN");
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Theme
+  function applyTheme() {
+    document.body.classList.toggle("dark", config.dark);
+    document.getElementById("themeBtn").textContent = config.dark ? "Giao diện sáng" : "Giao diện tối";
+  }
+  document.getElementById("themeBtn").onclick = () => {
+    config.dark = !config.dark;
+    localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+    applyTheme();
+  };
+  applyTheme();
+
+  // Init dates
+  document.getElementById("dashDate").value = todayKey();
+  document.getElementById("dashMonth").value = todayKey().slice(0, 7);
+  document.getElementById("histDate").value = todayKey();
+  document.getElementById("histMonth").value = todayKey().slice(0, 7);
+  document.getElementById("txDateTime").value = nowLocalInput();
+  document.getElementById("advDateTime").value = nowLocalInput();
+
+  // Main Tabs
+  document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "dashboard") renderDashboard();
+      if (btn.dataset.tab === "history") renderHistory();
+      if (btn.dataset.tab === "advance") renderAdvances();
+    };
+  });
+
+  // Dashboard day/month switch
+  document.querySelectorAll("[data-dashmode]").forEach(btn => {
+    btn.onclick = () => {
+      dashMode = btn.dataset.dashmode;
+      document.querySelectorAll("[data-dashmode]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("dashDate").style.display = dashMode === "day" ? "inline-block" : "none";
+      document.getElementById("dashMonth").style.display = dashMode === "month" ? "inline-block" : "none";
+      renderDashboard();
+    };
+  });
+  document.getElementById("dashDate").onchange = renderDashboard;
+  document.getElementById("dashMonth").onchange = renderDashboard;
+
+  // History day/month switch
+  document.querySelectorAll("[data-histmode]").forEach(btn => {
+    btn.onclick = () => {
+      histMode = btn.dataset.histmode;
+      document.querySelectorAll("[data-histmode]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("histDate").style.display = histMode === "day" ? "inline-block" : "none";
+      document.getElementById("histMonth").style.display = histMode === "month" ? "inline-block" : "none";
+      renderHistory();
+    };
+  });
+  document.getElementById("histDate").onchange = renderHistory;
+  document.getElementById("histMonth").onchange = renderHistory;
+  document.getElementById("histAllBtn").onclick = () => {
+    document.getElementById("histDate").value = "";
+    document.getElementById("histMonth").value = "";
+    renderHistory();
+  };
+
+  function renderPersonControls() {
+    const keys = ["emp1", "emp2", "emp3", "personal"];
+    const empKeys = ["emp1", "emp2", "emp3"];
+
+    // Calculator tabs
+    const tabs = document.getElementById("personTabs");
+    tabs.innerHTML = keys.map(k => `
+      <button type="button" class="person-pill ${selectedPerson === k ? "active" : ""}" data-key="${k}">
+        ${config.empNames[k]}
+      </button>
+    `).join("");
+    tabs.querySelectorAll(".person-pill").forEach(b => {
+      b.onclick = () => {
+        selectedPerson = b.dataset.key;
+        renderPersonControls();
+        calcPreview();
+      };
+    });
+
+    // Advance tabs
+    const atabs = document.getElementById("advPersonTabs");
+    atabs.innerHTML = empKeys.map(k => `
+      <button type="button" class="person-pill ${advPerson === k ? "active" : ""}" data-akey="${k}">
+        ${config.empNames[k]}
+      </button>
+    `).join("");
+    atabs.querySelectorAll(".person-pill").forEach(b => {
+      b.onclick = () => {
+        advPerson = b.dataset.akey;
+        renderPersonControls();
+      };
+    });
+
+    // History tabs
+    const htabs = document.getElementById("histPersonTabs");
+    htabs.innerHTML = keys.map(k => `
+      <button type="button" class="person-pill ${histPerson === k ? "active" : ""}" data-hkey="${k}">
+        ${config.empNames[k]}
+      </button>
+    `).join("");
+    htabs.querySelectorAll(".person-pill").forEach(b => {
+      b.onclick = () => {
+        histPerson = b.dataset.hkey;
+        renderPersonControls();
+        renderHistory();
+      };
+    });
+
+    // Dashboard labels
+    document.getElementById("lblDashEmp1").textContent = config.empNames.emp1;
+    document.getElementById("lblDashEmp2").textContent = config.empNames.emp2;
+    document.getElementById("lblDashEmp3").textContent = config.empNames.emp3;
+
+    // Settings inputs
+    document.getElementById("nameEmp1").value = config.empNames.emp1;
+    document.getElementById("nameEmp2").value = config.empNames.emp2;
+    document.getElementById("nameEmp3").value = config.empNames.emp3;
+    document.getElementById("sheetUrl").value = config.sheetUrl || "";
+
+    const connected = !!(config.sheetUrl && config.sheetUrl.startsWith("http"));
+    document.getElementById("sheetDot").className = "dot " + (connected ? "on" : "");
+    document.getElementById("sheetStatusText").textContent = connected ? "Đã kết nối Sheet" : "Chưa kết nối Sheet";
+  }
+
+  function getCalcValues() {
+    const num = (id) => {
+      const val = document.getElementById(id).value.trim();
+      return val === "" ? 0 : Number(val);
+    };
+    const p1 = num("p1"), p2 = num("p2"), p3 = num("p3"), p4 = num("p4"), p5 = num("p5");
+    const capital = num("capital");
+    const totalInterest = p1 + p2 + p3 + p4 + p5;
+    const profit = totalInterest - capital;
+    const isPersonal = selectedPerson === "personal";
+
+    let ownerShare, empShare;
+    if (isPersonal) {
+      ownerShare = profit;
+      empShare = 0;
+    } else if (profit < 0) {
+      ownerShare = profit * 0.5;
+      empShare = profit * 0.5;
+    } else {
+      ownerShare = profit * 0.4;
+      empShare = profit * 0.6;
+    }
+
+    return { p1, p2, p3, p4, p5, capital, totalInterest, profit, ownerShare, empShare, isPersonal };
+  }
+
+  function calcPreview() {
+    const v = getCalcValues();
+    const resEl = document.getElementById("resProfit");
+    resEl.textContent = fmt(v.profit);
+    resEl.className = "result-main " + (v.profit < 0 ? "txt-neg" : "txt-pos");
+
+    document.getElementById("ownerShareLbl").textContent = v.isPersonal
+      ? "Bạn nhận (100%)"
+      : (v.profit < 0 ? "Bạn chịu lỗ (50%)" : "Bạn nhận (40%)");
+    document.getElementById("ownerShareVal").textContent = fmt(v.ownerShare);
+
+    document.getElementById("empShareCard").style.display = v.isPersonal ? "none" : "block";
+    document.getElementById("empShareLbl").textContent = v.profit < 0 ? "Nhân viên chịu lỗ (50%)" : "Nhân viên nhận (60%)";
+    document.getElementById("empShareVal").textContent = fmt(v.empShare);
+  }
+
+  document.querySelectorAll(".profit-in, #capital").forEach(inp => inp.addEventListener("input", calcPreview));
+
+  function clearInputs() {
+    ["p1", "p2", "p3", "p4", "p5", "capital", "txNote"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("txDateTime").value = nowLocalInput();
+    calcPreview();
+  }
+  document.getElementById("clearBtn").onclick = clearInputs;
+
+  async function pushToGoogleSheet(tx) {
+    if (!config.sheetUrl || !config.sheetUrl.startsWith("http")) return false;
+    try {
+      await fetch(config.sheetUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(tx)
+      });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  document.getElementById("saveBtn").onclick = async () => {
+    const v = getCalcValues();
+    const dtVal = document.getElementById("txDateTime").value || nowLocalInput();
+    const tx = {
+      id: Date.now(),
+      dateTime: dtVal.replace("T", " "),
+      dateKey: dtVal.slice(0, 10),
+      monthKey: dtVal.slice(0, 7),
+      personKey: selectedPerson,
+      personName: config.empNames[selectedPerson],
+      p1: v.p1, p2: v.p2, p3: v.p3, p4: v.p4, p5: v.p5,
+      totalInterest: v.totalInterest,
+      capital: v.capital,
+      profit: v.profit,
+      ownerShare: Math.round(v.ownerShare),
+      empShare: Math.round(v.empShare),
+      note: document.getElementById("txNote").value.trim(),
+      synced: false
+    };
+
+    transactions.unshift(tx);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+
+    // Tự động xóa trắng toàn bộ ô nhập sau khi lưu
+    clearInputs();
+
+    const st = document.getElementById("saveStatus");
+    if (config.sheetUrl) {
+      const ok = await pushToGoogleSheet(tx);
+      if (ok) {
+        tx.synced = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+        st.className = "status-msg ok";
+        st.textContent = "Đã lưu web và gửi lên Google Sheets.";
+      } else {
+        st.className = "status-msg err";
+        st.textContent = "Đã lưu web, gửi Sheet lỗi.";
+      }
+    } else {
+      st.className = "status-msg ok";
+      st.textContent = "Đã lưu trên trình duyệt.";
+    }
+
+    renderDashboard();
+    renderHistory();
+  };
+
+  // Ứng tiền
+  function clearAdvInputs() {
+    document.getElementById("advAmount").value = "";
+    document.getElementById("advNote").value = "";
+    document.getElementById("advDateTime").value = nowLocalInput();
+  }
+  document.getElementById("clearAdvBtn").onclick = clearAdvInputs;
+
+  document.getElementById("saveAdvBtn").onclick = async () => {
+    const amt = Number(document.getElementById("advAmount").value);
+    const st = document.getElementById("advStatus");
+    if (!amt || amt <= 0) {
+      st.className = "status-msg err";
+      st.textContent = "Nhập số tiền ứng hợp lệ.";
+      return;
+    }
+    const dtVal = document.getElementById("advDateTime").value || nowLocalInput();
+    const note = document.getElementById("advNote").value.trim();
+
+    const advItem = {
+      id: Date.now(),
+      type: "advance",
+      dateTime: dtVal.replace("T", " "),
+      dateKey: dtVal.slice(0, 10),
+      monthKey: dtVal.slice(0, 7),
+      personKey: advPerson,
+      personName: config.empNames[advPerson],
+      amount: amt,
+      note: note
+    };
+
+    advances.unshift(advItem);
+    localStorage.setItem(ADV_KEY, JSON.stringify(advances));
+    clearAdvInputs();
+    renderAdvances();
+    renderDashboard();
+
+    if (config.sheetUrl) {
+      const ok = await pushToGoogleSheet(advItem);
+      if (ok) {
+        st.className = "status-msg ok";
+        st.textContent = "Đã lưu ứng tiền trên web và gửi lên Google Sheets.";
+      } else {
+        st.className = "status-msg err";
+        st.textContent = "Đã lưu web, gửi ứng tiền lên Sheet lỗi.";
+      }
+    } else {
+      st.className = "status-msg ok";
+      st.textContent = "Đã lưu ứng tiền trên trình duyệt.";
+    }
+  };
+
+  function renderAdvances() {
+    const body = document.getElementById("advBody");
+    if (!advances.length) {
+      body.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">Chưa có khoản ứng tiền nào.</td></tr>`;
+      return;
+    }
+    body.innerHTML = advances.map(a => `
+      <tr>
+        <td>${a.dateTime}</td>
+        <td>${config.empNames[a.personKey] || a.personKey}</td>
+        <td class="txt-neg">-${fmt(a.amount)}</td>
+        <td>${a.note || "—"}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteAdv(${a.id})">Xóa</button></td>
+      </tr>
+    `).join("");
+  }
+
+  window.deleteAdv = (id) => {
+    if (!checkDeletePass()) return;
+    advances = advances.filter(a => a.id !== id);
+    localStorage.setItem(ADV_KEY, JSON.stringify(advances));
+    renderAdvances();
+    renderDashboard();
+  };
+
+  function setKpiValue(id, val, forceClass) {
+    const el = document.getElementById(id);
+    el.textContent = fmt(val);
+    if (forceClass !== undefined) {
+      el.className = "k-val " + forceClass;
+    } else {
+      el.className = "k-val " + (val < 0 ? "txt-neg" : (val > 0 ? "txt-pos" : ""));
+    }
+  }
+
+  function renderDashboard() {
+    const filterVal = dashMode === "day"
+      ? document.getElementById("dashDate").value
+      : document.getElementById("dashMonth").value;
+
+    const list = transactions.filter(t =>
+      dashMode === "day" ? t.dateKey === filterVal : t.monthKey === filterVal
+    );
+    const advList = advances.filter(a =>
+      dashMode === "day" ? a.dateKey === filterVal : a.monthKey === filterVal
+    );
+
+    const empList = list.filter(t => t.personKey !== "personal");
+    const empGross = empList.reduce((s, t) => s + t.profit, 0);
+    const owner40 = empList.reduce((s, t) => s + t.ownerShare, 0);
+    const personalProfit = list.filter(t => t.personKey === "personal").reduce((s, t) => s + t.profit, 0);
+    const grandTotal = personalProfit + owner40;
+
+    setKpiValue("kpiEmpGross", empGross);
+    setKpiValue("kpiOwner40", owner40, "");
+    setKpiValue("kpiPersonal", personalProfit);
+    setKpiValue("kpiGrandTotal", grandTotal, "");
+
+    ["emp1", "emp2", "emp3"].forEach((k, idx) => {
+      const i = idx + 1;
+      const pProfit = list.filter(t => t.personKey === k).reduce((s, t) => s + t.profit, 0);
+      const pEmpShare = list.filter(t => t.personKey === k).reduce((s, t) => s + t.empShare, 0);
+      const pAdv = advList.filter(a => a.personKey === k).reduce((s, a) => s + a.amount, 0);
+      const remain = pEmpShare - pAdv;
+
+      setKpiValue(`kpiEmp${i}`, pProfit);
+      document.getElementById(`subDashEmp${i}`).innerHTML =
+        `NV nhận: ${fmt(pEmpShare)} • <span class="txt-neg">Ứng: ${fmt(pAdv)}</span> • <span style="color:var(--primary)">Còn: ${fmt(remain)}</span>`;
+    });
+  }
+
+  function renderHistory() {
+    const df = document.getElementById("histDate").value;
+    const mf = document.getElementById("histMonth").value;
+
+    const list = transactions.filter(t => {
+      if (t.personKey !== histPerson) return false;
+      if (histMode === "day" && df) return t.dateKey === df;
+      if (histMode === "month" && mf) return t.monthKey === mf;
+      return true;
+    });
+
+    const body = document.getElementById("historyBody");
+    if (!list.length) {
+      body.innerHTML = `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:24px;">Không có dữ liệu.</td></tr>`;
+      return;
+    }
+
+    body.innerHTML = list.map(t => `
+      <tr>
+        <td>${t.dateTime}</td>
+        <td>${fmt(t.totalInterest)}</td>
+        <td>${fmt(t.capital)}</td>
+        <td class="${t.profit < 0 ? "txt-neg" : "txt-pos"}">${fmt(t.profit)}</td>
+        <td style="color:var(--primary)">${fmt(t.ownerShare)}</td>
+        <td style="color:var(--warning)">${t.personKey === "personal" ? "—" : fmt(t.empShare)}</td>
+        <td>${t.note || "—"}</td>
+        <td>${t.synced ? "✓" : "—"}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteTx(${t.id})">Xóa</button></td>
+      </tr>
+    `).join("");
+  }
+
+  window.deleteTx = (id) => {
+    if (!checkDeletePass()) return;
+    transactions = transactions.filter(t => t.id !== id);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    renderHistory();
+    renderDashboard();
+  };
+
+  document.getElementById("deleteAllHistBtn").onclick = () => {
+    if (!checkDeletePass()) return;
+    transactions = transactions.filter(t => t.personKey !== histPerson);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    renderHistory();
+    renderDashboard();
+  };
+
+  // Settings
+  document.getElementById("saveSettingsBtn").onclick = () => {
+    config.empNames.emp1 = document.getElementById("nameEmp1").value.trim() || "Nhân viên 1";
+    config.empNames.emp2 = document.getElementById("nameEmp2").value.trim() || "Nhân viên 2";
+    config.empNames.emp3 = document.getElementById("nameEmp3").value.trim() || "Nhân viên 3";
+    config.sheetUrl = document.getElementById("sheetUrl").value.trim();
+    localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+    renderPersonControls();
+    renderDashboard();
+    renderHistory();
+    renderAdvances();
+    const st = document.getElementById("settingsStatus");
+    st.className = "status-msg ok";
+    st.textContent = "Đã lưu cài đặt.";
+  };
+
+  document.getElementById("testSheetBtn").onclick = async () => {
+    const url = document.getElementById("sheetUrl").value.trim();
+    const st = document.getElementById("settingsStatus");
+    if (!url) {
+      st.className = "status-msg err";
+      st.textContent = "Hãy dán URL trước.";
+      return;
+    }
+    config.sheetUrl = url;
+    localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+    const ok = await pushToGoogleSheet({
+      dateTime: nowLocalInput().replace("T", " "),
+      dateKey: todayKey(),
+      monthKey: todayKey().slice(0, 7),
+      personKey: "personal",
+      personName: "Cá nhân",
+      p1: 0, p2: 0, p3: 0, p4: 0, p5: 0,
+      totalInterest: 0, capital: 0, profit: 0, ownerShare: 0, empShare: 0, note: "Test"
+    });
+    st.className = "status-msg " + (ok ? "ok" : "err");
+    st.textContent = ok ? "Đã gửi thử lên Google Sheets." : "Gửi thử thất bại.";
+  };
+
+  // Init
+  renderPersonControls();
+  calcPreview();
+  renderDashboard();
+  renderHistory();
+  renderAdvances();
+</script>
+</body>
+</html>
